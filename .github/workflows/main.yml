@@ -24,6 +24,25 @@ jobs:
       - working-directory: ustozai
         run: npx cap sync android
       - name: Add camera and audio permissions
+      run: |
+        MANIFEST="ustozai/android/app/src/main/AndroidManifest.xml"
+        if [ -f "$MANIFEST" ]; then
+          python3 -c '
+        p = "ustozai/android/app/src/main/AndroidManifest.xml"
+        s = open(p, encoding="utf-8").read()
+        perms = [
+            "<uses-permission android:name=\"android.permission.CAMERA\" />",
+            "<uses-permission android:name=\"android.permission.RECORD_AUDIO\" />",
+            "<uses-permission android:name=\"android.permission.INTERNET\" />",
+        ]
+        for perm in perms:
+            if perm not in s and "<manifest" in s:
+                idx = s.find(">", s.find("<manifest"))
+                if idx != -1:
+                    s = s[:idx+1] + "\n    " + perm + s[idx+1:]
+        open(p, "w", encoding="utf-8").write(s)
+        '
+        fi
         run: |
           python3 -c '
           p = "ustozai/android/app/src/main/AndroidManifest.xml"
@@ -37,9 +56,9 @@ jobs:
             if perm not in s:
                 s = s.replace("<manifest", "<manifest\n    " + perm, 1)
           open(p, "w", encoding="utf-8").write(s)
-      - working-directory: ustozai/android
+        - working-directory: ustozai/android
         run: chmod +x gradlew && ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+        - uses: actions/upload-artifact@v4
         with:
           name: ustoz-yordamchi-apk
           path: ustozai/android/app/build/outputs/apk/debug/app-debug.apk
