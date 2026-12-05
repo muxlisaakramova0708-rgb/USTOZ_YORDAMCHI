@@ -23,6 +23,20 @@ jobs:
         run: npx cap add android
       - working-directory: ustozai
         run: npx cap sync android
+      - name: Add camera and audio permissions
+        run: |
+          python3 -c '
+          p = "ustozai/android/app/src/main/AndroidManifest.xml"
+          s = open(p, encoding="utf-8").read()
+          perms = [
+            "<uses-permission android:name=\"android.permission.CAMERA\" />",
+            "<uses-permission android:name=\"android.permission.RECORD_AUDIO\" />",
+            "<uses-permission android:name=\"android.permission.INTERNET\" />",
+          ]
+           for perm in perms:
+            if perm not in s:
+                s = s.replace("<manifest", "<manifest\n    " + perm, 1)
+          open(p, "w", encoding="utf-8").write(s)
       - working-directory: ustozai/android
         run: chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
