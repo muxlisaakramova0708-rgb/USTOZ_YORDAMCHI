@@ -1,0 +1,13 @@
+{
+  "name": "ustoz-ai",
+  "version": "1.0.0",
+  "description": "Ko'zi ojiz ustozlar uchun TalkBack va AI asosidagi vazifa tekshiruvchi mobil ilova",
+  "scripts": {
+    "build": "echo 'Static web assets ready'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
